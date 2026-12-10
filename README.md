@@ -14,7 +14,7 @@ Here's what a run looks like on a Next.js app:
 
 ```text
 $ python3 agentready.py --claude-settings
-agentready 1.5.0: taxonomy
+agentready 1.6.0: taxonomy
   stack: TypeScript · Next.js · Prisma, Tailwind CSS, Zod, ESLint, Prettier, Stripe, NextAuth
   package manager: pnpm
   wrote AGENTS.md
@@ -45,26 +45,26 @@ Each file has the commands to install, run, build, test, lint and type-check, pl
 
 ## How it's tested
 
-Before a release goes out, I run it against a pile of real open-source projects and check the results. These numbers are from version 1.5, on 10 December 2026:
+Before a release goes out, I run it against a pile of real open-source projects and check the results. These numbers are from version 1.6, on 10 December 2026:
 
-- **96 public repos**, ranging from small starter templates up to Django, Angular, Supabase, Discourse and Mastodon. 25 of them were added late, so the tool had never been adjusted to fit them.
-- **Compared with files written by maintainers.** 26 of those projects ship their own hand-written AGENTS.md or CLAUDE.md. Wherever both say how to do the same job (run the tests, lint, format and so on), agentready chose the same command 57 times out of 69. Most of the other 12 are judgement calls, like a project that runs its tests inside its own Docker setup.
-- **3,300 folders scanned**, each one on both Python 3.8 and Python 3.13. Nothing crashed, and both versions gave exactly the same output.
-- **186 projects and packages where every command was checked against the repo.** If the file says `pnpm test:unit`, that script has to exist in `package.json`. If it says `make lint`, the Makefile needs that target. Zero commands failed the check.
+- **293 public repos**, from small starter templates up to Django, kubectl, Home Assistant, Next.js, Rails, Grafana and the Swift, Zig and Haskell toolchains. 197 of them were added for this release. The first scan of those turned up real gaps: Swift, Zig and Haskell weren't supported, and git came out as a Rust project. All of that is fixed in 1.6.
+- **Compared with files written by maintainers.** 132 of those projects ship their own hand-written AGENTS.md or CLAUDE.md. Wherever both say how to do the same job (run the tests, lint, format and so on), agentready chose the same command 243 times out of 316. Most of the rest are judgement calls, like a project that wants you to test one module at a time or go through its own wrapper script.
+- **10,500 folders scanned**, each one on both Python 3.8 and Python 3.13. Nothing crashed, and both versions gave exactly the same output.
+- **549 projects and packages where every command was checked against the repo.** If the file says `pnpm test:unit`, that script has to exist in `package.json`. If it says `make lint`, the Makefile needs that target, and the same goes for `just` recipes. Zero commands failed the check.
 - **17 deliberately messy repos**: npm's placeholder test script that always fails, a test script stuck in watch mode, two competing lockfiles, a plain HTML site, a folder of shell scripts, C with only a Makefile, notebooks, an empty folder. Each one has an expected result, and they all pass.
 - **22 tests for awkward situations**: a broken `package.json`, folder names with spaces and accents, a folder it can't write to, symlink loops, a 10 MB README, and running it twice in a row.
-- **About a tenth of a second** to scan even the biggest of those repos.
+- **Fast.** A typical repo takes about a hundredth of a second. The slowest, Apache Airflow, took a third of a second.
 
 I'll update these numbers as I test more. If something in your repo trips it up, open an issue and I'll add a project like yours to the test set.
 
 ## What it knows about
 
-- **Languages:** JavaScript/TypeScript, Python, Go, Rust, Ruby, PHP, Java/Kotlin, C#/F#, Dart/Flutter, Elixir, Deno, plus basic support for C/C++ (Make and CMake), shell scripts and plain HTML sites
-- **Package managers:** npm, pnpm, yarn, bun, uv, poetry, pipenv, pip, cargo, go modules, bundler, composer, Maven, Gradle, NuGet, pub, mix, deno
-- **Frameworks:** Next.js, React, React Native, Expo, Vue, Nuxt, SvelteKit, Astro, Remix, Angular, Express, Fastify, NestJS, Hono, Electron, Django, FastAPI, Flask, Gin, Echo, Fiber, chi, Axum, Actix, Tauri, Rails, Sinatra, Laravel, Symfony, Spring Boot, Android, ASP.NET Core, Flutter, Phoenix, Fresh
+- **Languages:** JavaScript/TypeScript, Python, Go, Rust, Ruby, PHP, Java/Kotlin, C#/F#, Dart/Flutter, Elixir, Deno, Swift, Zig, Haskell and C/C++ (Make, CMake, Meson and Autotools), plus basic support for shell scripts and plain HTML sites
+- **Package managers:** npm, pnpm, yarn, bun, uv, poetry, pipenv, pip, hatch, cargo, go modules, bundler, composer, Maven, Gradle, NuGet, pub, mix, deno, Swift Package Manager, Cabal, Stack
+- **Frameworks:** Next.js, React, React Native, Expo, Vue, Nuxt, SvelteKit, Astro, Remix, Angular, Express, Fastify, NestJS, Hono, Electron, Django, FastAPI, Flask, Gin, Echo, Fiber, chi, Axum, Actix, Tauri, Rails, Sinatra, Laravel, Symfony, Spring Boot, Android, ASP.NET Core, Flutter, Phoenix, Fresh, Vapor
 - **Tools:** Prisma, Drizzle, Alembic, EF Core, Tailwind, Zod, Vitest, Jest, Playwright, pytest, Ruff, mypy, ESLint, Biome, Prettier, golangci-lint, Clippy, RuboCop, PHPStan, php-cs-fixer and more
 
-It also picks up project scripts like `scripts/test` or `bin/setup`, `composer` scripts, tox and nox setups, monorepos and workspaces, and repos that hold several separate projects. When a repo mixes two languages at the top level, like a Rails app with a React front end, each one gets its own set of commands.
+It also picks up project scripts like `scripts/test` or `bin/setup`, `just` recipes, `composer` scripts, tox and nox setups, monorepos and workspaces, and repos that hold several separate projects. When a repo mixes two languages at the top level, like a Rails app with a React front end, each one gets its own set of commands.
 
 ## Six Claude Code commands come with it
 
