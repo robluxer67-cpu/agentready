@@ -79,6 +79,8 @@ It also picks up project scripts like `scripts/test` or `bin/setup`, `composer` 
 
 ## Get it
 
-**[agentready, $7 one time](https://checkout.dodopayments.com/buy/pdt_0NtdOW3OZx5Jj00vvqyZr?quantity=1).** You get the download right away and every update after that. Use it on personal, work and client projects.
+**[agentready, $7 one time](https://checkout.dodopayments.com/buy/pdt_0NtdOW3OZx5Jj00vvqyZr?quantity=1&redirect_url=https%3A%2F%2Fgetagentready.netlify.app%2Fthanks.html).** You get the download right away and every update after that. Use it on personal, work and client projects.
+
+More about it, including the refund policy and a contact form, at [getagentready.netlify.app](https://getagentready.netlify.app).
 
 Questions, or a stack it doesn't handle well? Open an issue.
