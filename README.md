@@ -2,6 +2,8 @@
 
 AI coding agents do better work when they know how your project actually runs: which package manager it uses, how to run a single test, which linter has to pass. Most of them don't know that, so they guess. agentready reads your repo and writes it down for them.
 
+[![A 26-second demo: an AI agent guesses the wrong commands, then agentready writes AGENTS.md with the real ones](demo.gif)](https://getagentready.netlify.app/agentready-ad.mp4)
+
 It's one Python file. Run it in your project folder and it looks through your `package.json`, `pyproject.toml`, `Makefile`, CI config and the rest, then writes:
 
 - `AGENTS.md`, which Codex, Cursor, Copilot and Claude Code all read
