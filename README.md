@@ -1,56 +1,82 @@
 # agentready
 
-**One command that writes tailored instructions for every AI coding agent in your repo.**
+AI coding agents do better work when they know how your project actually runs: which package manager it uses, how to run a single test, which linter has to pass. Most of them don't know that, so they guess. agentready reads your repo and writes it down for them.
 
-`agentready` scans a project, detects the real stack, package manager and commands, and writes the files that Claude Code, Cursor, Codex and GitHub Copilot read automatically, filled in from your actual setup instead of copied from a template:
+It's one Python file. Run it in your project folder and it looks through your `package.json`, `pyproject.toml`, `Makefile`, CI config and the rest, then writes:
+
+- `AGENTS.md`, which Codex, Cursor, Copilot and Claude Code all read
+- `CLAUDE.md`, which imports `AGENTS.md` so the two never drift apart
+- `.cursor/rules/project.mdc` for Cursor
+- `.github/copilot-instructions.md` for Copilot
+- `.claude/settings.json` if you ask for it. This lets Claude Code run your checks without asking every time and keeps it away from `.env` files, force pushes and `rm -rf`.
+
+Here's what a run looks like on a Next.js app:
 
 ```text
 $ python3 agentready.py --claude-settings
-agentready 1.0.0: taxonomy
+agentready 1.4.0: taxonomy
   stack: TypeScript · Next.js · Prisma, Tailwind CSS, Zod, ESLint, Prettier, Stripe, NextAuth
   package manager: pnpm
-  wrote AGENTS.md                         ← Codex, Cursor, Copilot, Claude Code
-  wrote CLAUDE.md                         ← imports AGENTS.md, never drifts
-  wrote .cursor/rules/project.mdc         ← always-applied Cursor rule
+  wrote AGENTS.md
+  wrote CLAUDE.md
+  wrote .cursor/rules/project.mdc
   wrote .github/copilot-instructions.md
-  wrote .claude/settings.json             ← allows your checks, blocks .env / push / rm -rf
+  wrote .claude/settings.json
 ```
 
-## See real output
+## Examples
 
-These were generated, unedited, from public open-source repositories:
+These are real files it wrote for public repos. Nothing has been edited, so you're seeing exactly what you'd get. Open the one closest to your stack.
 
-| Repo | Stack detected | Output |
+| Repo | What kind of project | Output |
 |---|---|---|
-| shadcn-ui/taxonomy | Next.js · pnpm · Prisma · Tailwind · Zod | [AGENTS.md](examples/nextjs-taxonomy.AGENTS.md) |
-| fastapi/full-stack-fastapi-template (backend) | FastAPI · uv · Alembic · pytest · Ruff · mypy | [AGENTS.md](examples/fastapi-full-stack-template-backend.AGENTS.md) |
-| fastapi/full-stack-fastapi-template (frontend) | React · Vite · bun · TanStack Query · Playwright · Biome | [AGENTS.md](examples/react-vite-full-stack-template-frontend.AGENTS.md) |
-| gothinkster/golang-gin-realworld-example-app | Go · Gin · GORM · golangci-lint | [AGENTS.md](examples/go-gin-realworld.AGENTS.md) |
-| flutter/samples (compass_app) | Flutter · Provider · go_router · freezed | [AGENTS.md](examples/flutter-compass-app.AGENTS.md) |
+| shadcn-ui/taxonomy | Next.js app with Prisma and Tailwind | [AGENTS.md](examples/nextjs-taxonomy.AGENTS.md) |
+| fastapi/full-stack-fastapi-template (backend) | FastAPI with uv, Alembic, pytest and mypy | [AGENTS.md](examples/fastapi-full-stack-template-backend.AGENTS.md) |
+| fastapi/full-stack-fastapi-template (frontend) | React and Vite on bun, with Playwright and Biome | [AGENTS.md](examples/react-vite-full-stack-template-frontend.AGENTS.md) |
+| mastodon/mastodon | Rails backend with a React front end | [AGENTS.md](examples/mastodon-rails-react.AGENTS.md) |
+| laravel/laravel | Laravel app with Vite and Tailwind | [AGENTS.md](examples/laravel-app.AGENTS.md) |
+| django/django | A large Python project with its own test runner | [AGENTS.md](examples/django.AGENTS.md) |
+| gothinkster/golang-gin-realworld-example-app | Go API with Gin and GORM | [AGENTS.md](examples/go-gin-realworld.AGENTS.md) |
+| flutter/samples (compass_app) | Flutter app with Provider, go_router and freezed | [AGENTS.md](examples/flutter-compass-app.AGENTS.md) |
+| denoland/fresh | Deno workspace | [AGENTS.md](examples/deno-fresh.AGENTS.md) |
+| immich-app/immich | One repo holding TypeScript, Python, Flutter and Rust projects | [AGENTS.md](examples/immich-polyglot-monorepo.AGENTS.md) |
 
-Each file has the exact install / dev / build / test / **single-test** / lint / type-check commands, a folder map, stack-specific conventions, project facts (migrations, pinned versions, hooks), a working loop, hard boundaries and a definition of done.
+Each file has the commands to install, run, build, test, lint and type-check, plus how to run just one test. It also has a short map of the folders, rules that fit the stack, things that are easy to get wrong (migrations, pinned versions, git hooks), what the agent shouldn't touch, and a checklist for when a task is finished.
 
-## What it detects
+## How it's tested
 
-- **Ecosystems:** JavaScript/TypeScript, Python, Go, Rust, Ruby, PHP, Java/Kotlin, C#/F#, Dart/Flutter
-- **Package managers:** npm, pnpm, yarn, bun, uv, poetry, pipenv, pip, cargo, go modules, bundler, composer, Maven, Gradle, NuGet, pub (including lockfiles at a monorepo root)
-- **Frameworks:** Next.js, React, React Native, Expo, Vue, Nuxt, SvelteKit, Astro, Remix, Angular, Express, Fastify, NestJS, Hono, Electron, Django, FastAPI, Flask, Gin, Echo, Fiber, chi, Axum, Actix, Tauri, Rails, Laravel, Symfony, Spring Boot, Android, ASP.NET Core, Flutter
-- **Tooling:** Prisma, Drizzle, Alembic, EF Core, Tailwind, Zod, Vitest, Jest, Playwright, pytest, Ruff, mypy, ESLint, Biome, Prettier, golangci-lint, Clippy, RuboCop, PHPStan and more
-- **Project facts:** monorepos, CI workflows, pinned runtime versions, `.env.example`, pre-commit/Husky hooks, ESM vs CommonJS, migration workflows
+Before a release goes out, I run it against a pile of real open-source projects and check the results. These numbers are from version 1.4, on 10 December 2026:
 
-## Also included: 6 Claude Code slash commands
+- **96 public repos**, ranging from small starter templates up to Django, Angular, Supabase, Discourse and Mastodon. 25 of them were new for this round, so the tool had never been adjusted to fit them.
+- **3,200 folders scanned**, each one on both Python 3.8 and Python 3.13. Nothing crashed, and both versions gave exactly the same output.
+- **186 projects and packages where every command was checked against the repo.** If the file says `pnpm test:unit`, that script has to exist in `package.json`. If it says `make lint`, the Makefile needs that target. Zero commands failed the check.
+- **22 tests for awkward situations**: a broken `package.json`, folder names with spaces and accents, a folder it can't write to, symlink loops, a 10 MB README, and running it twice in a row.
+- **About a tenth of a second** to scan even the biggest of those repos.
 
-`/plan` · `/review` · `/tdd` · `/fix-ci` · `/explain` · `/ship-check`. Each one reads your AGENTS.md, so it uses your project's real commands.
+I'll update these numbers as I test more. If something in your repo trips it up, open an issue and I'll add a project like yours to the test set.
 
-## Details
+## What it knows about
 
-- One Python file, **zero dependencies**, Python 3.8+
-- Runs locally and makes **no network requests**
-- **Never overwrites** existing files (writes `*.agentready` suggestions instead) unless you pass `--force`
-- `--dry-run` to preview, `--print-detect` to see what was detected
+- **Languages:** JavaScript/TypeScript, Python, Go, Rust, Ruby, PHP, Java/Kotlin, C#/F#, Dart/Flutter, Elixir, Deno
+- **Package managers:** npm, pnpm, yarn, bun, uv, poetry, pipenv, pip, cargo, go modules, bundler, composer, Maven, Gradle, NuGet, pub, mix, deno
+- **Frameworks:** Next.js, React, React Native, Expo, Vue, Nuxt, SvelteKit, Astro, Remix, Angular, Express, Fastify, NestJS, Hono, Electron, Django, FastAPI, Flask, Gin, Echo, Fiber, chi, Axum, Actix, Tauri, Rails, Sinatra, Laravel, Symfony, Spring Boot, Android, ASP.NET Core, Flutter, Phoenix, Fresh
+- **Tools:** Prisma, Drizzle, Alembic, EF Core, Tailwind, Zod, Vitest, Jest, Playwright, pytest, Ruff, mypy, ESLint, Biome, Prettier, golangci-lint, Clippy, RuboCop, PHPStan, php-cs-fixer and more
+
+It also picks up project scripts like `scripts/test` or `bin/setup`, tox and nox setups, monorepos and workspaces, and repos that hold several separate projects.
+
+## Six Claude Code commands come with it
+
+`/plan`, `/review`, `/tdd`, `/fix-ci`, `/explain` and `/ship-check`. Each one reads your `AGENTS.md` first, so it uses your project's real commands.
+
+## The details
+
+- One Python file with no dependencies. Works on Python 3.8 and newer.
+- Runs on your machine and doesn't connect to the internet.
+- If you already have an `AGENTS.md` or `CLAUDE.md`, it leaves yours alone and writes its version next to it as `AGENTS.md.agentready` so you can compare. Use `--force` if you want it to overwrite.
+- Use `--dry-run` to see the output without writing anything.
 
 ## Get it
 
-**[Get agentready: $7 one-time](https://checkout.dodopayments.com/buy/pdt_0NtdOW3OZx5Jj00vvqyZr?quantity=1)**: instant download, unlimited personal, work and client projects, free updates.
+**[agentready, $7 one time](https://checkout.dodopayments.com/buy/pdt_0NtdOW3OZx5Jj00vvqyZr?quantity=1).** You get the download right away and every update after that. Use it on personal, work and client projects.
 
-Questions or a stack that isn't detected? Open an issue in this repo.
+Questions, or a stack it doesn't handle well? Open an issue.
