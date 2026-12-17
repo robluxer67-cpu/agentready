@@ -12,11 +12,13 @@ It's one Python file. Run it in your project folder and it looks through your `p
 - `.github/copilot-instructions.md` for Copilot
 - `.claude/settings.json` if you ask for it. This lets Claude Code run your checks without asking every time and keeps it away from `.env` files, force pushes and `rm -rf`.
 
+It also checks whether the repo already breaks the rules it's about to write, because an agent copies what the code does, not what the file says. If your scripts skip git hooks, a generated file was edited by hand, a `.env` file is committed, `dist/` is checked in, or `package-lock.json` no longer matches `package.json`, it adjusts the wording and tells you about it.
+
 Here's what a run looks like on a Next.js app:
 
 ```text
 $ python3 agentready.py --claude-settings
-agentready 1.6.0: taxonomy
+agentready 1.7.0: taxonomy
   stack: TypeScript · Next.js · Prisma, Tailwind CSS, Zod, ESLint, Prettier, Stripe, NextAuth
   package manager: pnpm
   wrote AGENTS.md
@@ -47,15 +49,18 @@ Each file has the commands to install, run, build, test, lint and type-check, pl
 
 ## How it's tested
 
-Before a release goes out, I run it against a pile of real open-source projects and check the results. These numbers are from version 1.6, on 10 December 2026:
+Before a release goes out, I run it against a pile of real open-source projects and check the results. These numbers are from version 1.7, on 17 December 2026:
 
-- **293 public repos**, from small starter templates up to Django, kubectl, Home Assistant, Next.js, Rails, Grafana and the Swift, Zig and Haskell toolchains. 197 of them were added for this release. The first scan of those turned up real gaps: Swift, Zig and Haskell weren't supported, and git came out as a Rust project. All of that is fixed in 1.6.
-- **Compared with files written by maintainers.** 132 of those projects ship their own hand-written AGENTS.md or CLAUDE.md. Wherever both say how to do the same job (run the tests, lint, format and so on), agentready chose the same command 243 times out of 316. Most of the rest are judgement calls, like a project that wants you to test one module at a time or go through its own wrapper script.
-- **10,500 folders scanned**, each one on both Python 3.8 and Python 3.13. Nothing crashed, and both versions gave exactly the same output.
-- **549 projects and packages where every command was checked against the repo.** If the file says `pnpm test:unit`, that script has to exist in `package.json`. If it says `make lint`, the Makefile needs that target, and the same goes for `just` recipes. Zero commands failed the check.
-- **17 deliberately messy repos**: npm's placeholder test script that always fails, a test script stuck in watch mode, two competing lockfiles, a plain HTML site, a folder of shell scripts, C with only a Makefile, notebooks, an empty folder. Each one has an expected result, and they all pass.
+- **309 public repos**, from small starter templates up to Django, kubectl, Home Assistant, Next.js, Rails, Grafana, Polar and the Swift, Zig and Haskell toolchains. The newest batch covered Rails 8, Expo, Nx, Astro, Laravel, Phoenix, .NET and Go projects that use Task, and it found real gaps (Taskfile and taskipy support, TypeScript monorepos labelled as JavaScript). Those are fixed in 1.7.
+- **Compared with files written by maintainers.** 136 of those projects ship their own hand-written AGENTS.md or CLAUDE.md. Wherever both say how to do the same job (run the tests, lint, format and so on), agentready chose the same command 258 times out of 334. Most of the rest are judgement calls, like a project that wants you to test one module at a time or go through its own wrapper script.
+- **11,300 folders scanned**, each one on both Python 3.8 and Python 3.13. Nothing crashed, and both versions gave exactly the same output.
+- **573 projects and packages where every command was checked against the repo.** If the file says `pnpm test:unit`, that script has to exist in `package.json`. If it says `make lint`, the Makefile needs that target, and the same goes for `just` recipes and Taskfile tasks. Zero commands failed the check.
+- **The new "repo already breaks this rule" warnings** have their own tests: 39 small repos built to trigger (or not trigger) each warning, 40 real file headers checked for what counts as a generated file, and 18 projects downloaded with their full commit history to make sure normal regeneration commits aren't flagged as hand edits.
+- **19 deliberately messy repos**: npm's placeholder test script that always fails, a test script stuck in watch mode, two competing lockfiles, a plain HTML site, a folder of shell scripts, C with only a Makefile, notebooks, an empty folder. Each one has an expected result, and they all pass.
 - **22 tests for awkward situations**: a broken `package.json`, folder names with spaces and accents, a folder it can't write to, symlink loops, a 10 MB README, and running it twice in a row.
-- **Fast.** A typical repo takes about a hundredth of a second. The slowest, Apache Airflow, took a third of a second.
+- **Fast.** A typical repo takes about a twentieth of a second. The slowest, Apache Airflow, took under half a second.
+
+Already have an AGENTS.md? The free, open-source [agentsmd-check](https://github.com/robluxer67-cpu/agentsmd-check) scores it and tells you which commands and folders in it no longer exist in your repo.
 
 I'll update these numbers as I test more. If something in your repo trips it up, open an issue and I'll add a project like yours to the test set.
 
