@@ -18,7 +18,7 @@ Here's what a run looks like on a Next.js app:
 
 ```text
 $ python3 agentready.py --claude-settings
-agentready 1.7.1: taxonomy
+agentready 1.7.2: taxonomy
   stack: TypeScript · Next.js · Prisma, Tailwind CSS, Zod, ESLint, Prettier, Stripe, NextAuth
   package manager: pnpm
   wrote AGENTS.md
@@ -49,14 +49,14 @@ Each file has the commands to install, run, build, test, lint and type-check, pl
 
 ## How it's tested
 
-Before a release goes out, I run it against a pile of real open-source projects and check the results. These numbers are from version 1.7.1, on 20 December 2026:
+Before a release goes out, I run it against a pile of real open-source projects and check the results. These numbers are from version 1.7.2, on 21 December 2026:
 
-- **317 public repos**, from small starter templates up to Django, kubectl, Home Assistant, Next.js, Rails, Grafana and the Swift, Zig and Haskell toolchains. The newest batch covered SvelteKit, Remix, Kotlin Multiplatform, an axum API, Spring Boot, Hugo, pydantic-ai and create-t3-turbo, and it found real gaps (Hugo sites read as Go code, `make typecheck` ignored, a `format` script that only checks). Those are fixed in 1.7.1.
-- **Compared with files written by maintainers.** 138 of those projects ship their own hand-written AGENTS.md or CLAUDE.md. Wherever both say how to do the same job (run the tests, lint, format and so on), agentready chose the same command 263 times out of 339. Most of the rest are judgement calls, like a project that wants you to test one module at a time or go through its own wrapper script.
-- **11,400 folders scanned**, each one on both Python 3.8 and Python 3.13. Nothing crashed, and both versions gave exactly the same output.
-- **584 projects and packages where every command was checked against the repo.** If the file says `pnpm test:unit`, that script has to exist in `package.json`. If it says `make lint`, the Makefile needs that target, and the same goes for `just` recipes and Taskfile tasks. Zero commands failed the check.
+- **324 public repos**, from small starter templates up to Django, kubectl, Home Assistant, Next.js, Rails, Grafana and the Swift, Zig and Haskell toolchains. The newest batches covered SvelteKit, Remix, Kotlin Multiplatform, Spring Boot, Hugo, pydantic-ai, OpenAI Codex, Vercel's AI SDK, Biome, Ruff and Excalidraw, and they found real gaps (Hugo sites read as Go code, `make typecheck`, `just clippy` and `lint:types` scripts ignored, a `format` script that only checks). Those are fixed in 1.7.2.
+- **Compared with files written by maintainers.** 142 of those projects ship their own hand-written AGENTS.md or CLAUDE.md. Wherever both say how to do the same job (run the tests, lint, format and so on), agentready chose the same command 271 times out of 348. Most of the rest are judgement calls, like a project that wants you to test one module at a time or go through its own wrapper script.
+- **12,100 folders scanned**, each one on both Python 3.8 and Python 3.13. Nothing crashed, and both versions gave exactly the same output.
+- **606 projects and packages where every command was checked against the repo.** If the file says `pnpm test:unit`, that script has to exist in `package.json`. If it says `make lint`, the Makefile needs that target, and the same goes for `just` recipes and Taskfile tasks. Zero commands failed the check.
 - **The new "repo already breaks this rule" warnings** have their own tests: 39 small repos built to trigger (or not trigger) each warning, 40 real file headers checked for what counts as a generated file, and 18 projects downloaded with their full commit history to make sure normal regeneration commits aren't flagged as hand edits.
-- **20 deliberately messy repos**: npm's placeholder test script that always fails, a test script stuck in watch mode, two competing lockfiles, a plain HTML site, a folder of shell scripts, C with only a Makefile, notebooks, an empty folder. Each one has an expected result, and they all pass.
+- **22 deliberately messy repos**: npm's placeholder test script that always fails, a test script stuck in watch mode, two competing lockfiles, a plain HTML site, a folder of shell scripts, C with only a Makefile, notebooks, an empty folder. Each one has an expected result, and they all pass.
 - **22 tests for awkward situations**: a broken `package.json`, folder names with spaces and accents, a folder it can't write to, symlink loops, a 10 MB README, and running it twice in a row.
 - **Fast.** A typical repo takes about a twentieth of a second. The slowest, Apache Airflow, took under half a second.
 
